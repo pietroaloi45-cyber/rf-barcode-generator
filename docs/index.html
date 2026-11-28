@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="it" spellcheck="false" autocorrect="off" autocapitalize="off">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#142b48">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'none'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>RF Barcode Generator</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./vendor/bwip-js-min.js"></script>
+  <script defer src="./core.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar"><div class="brand"><img src="./icons/icon.svg" alt="" width="42" height="42"><div><strong>RF Barcode Generator</strong><span>Il tuo banco di prova RF</span></div></div><span class="private-label">Personale · V1</span></header>
+  <main>
+    <div class="page-heading"><div><p class="eyebrow">TEST SAP RF</p><h1>Un codice. Pronto da leggere.</h1><p class="intro">Componi i valori, genera e scansiona. Tutto sul tuo dispositivo.</p></div><button id="clear-all" class="button quiet danger" type="button">Cancella tutti i dati</button></div>
+    <div class="workspace">
+      <section class="panel composer" aria-labelledby="compose-title">
+        <div class="section-heading"><h2 id="compose-title">Componi il barcode</h2><span class="step-label">CONTENUTO</span></div>
+        <label for="format">Formato</label><select id="format"></select><p id="format-hint" class="hint"></p>
+        <fieldset class="mode"><legend>Modalità di inserimento</legend><label><input type="radio" name="mode" value="sequence" checked> Unisci valori</label><label><input type="radio" name="mode" value="lines"> Uno per riga</label></fieldset>
+        <div id="sequence-editor"><p class="field-title">Sequenza</p><div id="parts"></div><div class="insert-buttons"><button type="button" id="add-text" class="button small">+ Valore</button><button type="button" data-control="TAB" class="button small token">TAB</button><button type="button" data-control="CR" class="button small token">CR / INVIO</button><button type="button" data-control="LF" class="button small token">LF</button></div><p class="hint">Aggiungi gli elementi nell’ordine di lettura. I separatori possono essere anche l’ultimo elemento. Il testo letterale “\t” resta testo.</p></div>
+        <div id="lines-editor" hidden><label for="lines">Valori, uno per riga</label><textarea id="lines" rows="5" placeholder="TEST-001&#10;TEST-002" autocomplete="off" spellcheck="false"></textarea><p class="hint">Ogni riga non vuota genera un barcode. Gli spazi sono conservati. Per concatenare caratteri di controllo usa “Unisci valori”.</p></div>
+        <label for="description">Descrizione <span class="optional">facoltativa</span></label><input id="description" type="text" maxlength="160" autocomplete="off" placeholder="Es. Corsia di prova">
+        <div class="sequence-preview"><span>CONTENUTO DA CODIFICARE</span><code id="payload-preview">Nessun valore inserito</code></div>
+        <p id="error" role="alert" hidden></p><button type="button" id="generate" class="button primary generate">Genera barcode</button>
+      </section>
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="section-heading"><h2 id="preview-title">Pronto per la scansione</h2><span id="result-format" class="badge">ANTEPRIMA</span></div>
+        <div id="empty-preview" class="empty-preview"><div class="barcode-placeholder" aria-hidden="true"></div><h3>Il tuo barcode apparirà qui</h3><p>Inserisci un valore e premi Genera barcode.</p></div>
+        <div id="generated-preview" hidden><div class="scan-area"><img id="barcode-image" alt="Barcode generato"></div><p id="barcode-value" class="value-display"></p><p id="barcode-description" class="description-display"></p><p id="stale-message" class="hint" hidden>Il contenuto è cambiato. Premi Genera barcode per aggiornare l’anteprima.</p><div class="actions"><button type="button" id="fullscreen" class="button primary">Schermo intero</button><button type="button" id="export" class="button">Esporta PNG</button><button type="button" id="print-one" class="button">Stampa singolo</button><button type="button" id="add-sheet" class="button">+ Aggiungi al foglio A4</button></div></div>
+        <div id="results" class="results" hidden><label for="result-select">Barcode generati</label><select id="result-select"></select><button type="button" id="add-all" class="button small">Aggiungi tutti al foglio A4</button></div>
+        <div class="preview-footnote"><span id="offline-status" role="status">Preparazione modalità offline…</span><p>Nessun valore viene salvato nell’app. Il foglio A4 dura solo per questa sessione.</p></div>
+      </section>
+    </div>
+    <section class="panel sheet-panel" aria-labelledby="sheet-title"><div class="section-heading"><div><h2 id="sheet-title">Il tuo foglio A4 <span id="sheet-count" class="count">0</span></h2><p class="hint">Raccogli i codici da stampare. Aggiungi una descrizione per riconoscerli.</p></div><button type="button" id="print-sheet" class="button primary" disabled>Stampa / Salva PDF</button></div><p id="sheet-empty" class="sheet-empty">Il foglio è vuoto. Genera un barcode e aggiungilo qui.</p><div id="sheet-items"></div></section>
+    <details class="help"><summary>iPhone, offline e lettore RF</summary><p>Su iPhone apri l’indirizzo HTTPS in Safari, poi Condividi → Aggiungi alla schermata Home. Attendi “App pronta offline” prima di scollegarti. Alla riapertura i valori sono vuoti.</p><p>TAB, CR e LF sono caratteri reali nel barcode. La loro azione sui campi SAP dipende dalla configurazione del lettore. Per Code 39 Full ASCII abilita la modalità Extended sul terminale.</p><p>Per stampare scegli A4, scala 100%, senza intestazioni e piè di pagina. La disponibilità di “Salva come PDF” dipende dal browser. I file esportati e le stampe restano fuori dall’app anche dopo “Cancella tutti i dati”.</p></details>
+    <footer>Creato per i tuoi test. Nessun account, nessun tracciamento. <span>V1.0.0</span></footer>
+    <p id="notice" class="notice" role="status" hidden></p>
+  </main>
+  <dialog id="fullscreen-dialog" aria-label="Barcode a schermo intero"><button type="button" id="close-fullscreen" class="button">Chiudi</button><div><img id="fullscreen-image" alt="Barcode da scansionare"><p id="fullscreen-value" class="value-display"></p><p class="hint">Per codici lunghi, ruota il telefono in orizzontale.</p></div></dialog>
+  <div id="print-root" aria-hidden="true"></div>
+</body>
+</html>

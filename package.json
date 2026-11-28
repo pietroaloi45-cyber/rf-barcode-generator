@@ -1,0 +1,9 @@
+{
+  "name": "rf-barcode-generator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generatore barcode personale, statico e offline",
+  "license": "MIT",
+  "scripts": { "start": "node tests/serve.cjs", "test": "node tests/verify.cjs && node tests/app-flow.cjs && node tests/offline.cjs", "build:local": "node tests/build-local.cjs", "test:local": "node tests/check-local.cjs" },
+  "devDependencies": { "bwip-js": "4.11.4", "@zxing/library": "0.23.0", "pngjs": "7.0.0", "@napi-rs/canvas": "0.1.100" }
+}
